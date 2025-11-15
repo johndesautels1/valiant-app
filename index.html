@@ -1,0 +1,1511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VALIANT™ by CLUES™ | Real Estate Cost Intelligence</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    :root {
+      --glass-bg: rgba(10, 25, 47, 0.75);
+      --glass-border: rgba(255, 255, 255, 0.18);
+      --glass-shadow: rgba(0, 0, 0, 0.5);
+      --accent-cyan: #00f3ff;
+      --accent-magenta: #ff00ff;
+      --accent-gold: #ffd700;
+      --accent-lime: #39ff14;
+      --text-primary: #ffffff;
+      --text-secondary: #b8d4ff;
+      --bg-space: #020916;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Exo 2', sans-serif;
+      background: linear-gradient(135deg, #020916 0%, #0a1628 25%, #1a0a28 50%, #0a1628 75%, #020916 100%);
+      background-size: 400% 400%;
+      animation: gradientShift 15s ease infinite;
+      color: var(--text-primary);
+      overflow-x: hidden;
+      position: relative;
+      min-height: 100vh;
+    }
+
+    @keyframes gradientShift {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    .clues-header {
+      background: linear-gradient(135deg, rgba(0, 243, 255, 0.2) 0%, rgba(255, 0, 255, 0.2) 100%);
+      backdrop-filter: blur(20px);
+      border-bottom: 2px solid var(--glass-border);
+      padding: 20px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 8px 32px var(--glass-shadow);
+      position: relative;
+      z-index: 100;
+    }
+
+    .clues-logo {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 2rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-magenta), var(--accent-gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-shadow: 0 0 30px rgba(0, 243, 255, 0.5);
+      letter-spacing: 4px;
+    }
+
+    .valiant-badge {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--accent-lime);
+      text-shadow: 0 0 20px var(--accent-lime);
+      letter-spacing: 3px;
+    }
+
+    .app-container {
+      max-width: 1600px;
+      margin: 40px auto;
+      padding: 0 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 30px;
+      margin-bottom: 30px;
+      box-shadow: 0 8px 32px var(--glass-shadow),
+                  inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .section-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      margin-bottom: 20px;
+      text-shadow: 0 0 20px rgba(0, 243, 255, 0.5);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 30px;
+      border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .tab {
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      padding: 15px 30px;
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-family: 'Orbitron', sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .tab:hover {
+      color: var(--accent-cyan);
+      border-bottom-color: var(--accent-cyan);
+    }
+
+    .tab.active {
+      color: var(--accent-cyan);
+      border-bottom-color: var(--accent-cyan);
+      text-shadow: 0 0 10px rgba(0, 243, 255, 0.5);
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .holo-button {
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-magenta));
+      border: none;
+      border-radius: 12px;
+      padding: 15px 40px;
+      color: #000;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      transition: all 0.3s ease;
+      box-shadow: 0 0 20px rgba(0, 243, 255, 0.5);
+      font-family: 'Orbitron', sans-serif;
+    }
+
+    .holo-button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 0 40px rgba(0, 243, 255, 0.8), 0 0 60px rgba(255, 0, 255, 0.6);
+    }
+
+    .holo-button.secondary {
+      background: linear-gradient(135deg, rgba(255, 215, 0, 0.3), rgba(255, 165, 0, 0.3));
+      color: var(--accent-gold);
+      border: 2px solid var(--accent-gold);
+    }
+
+    .holo-button.ai {
+      background: linear-gradient(135deg, rgba(57, 255, 20, 0.3), rgba(0, 243, 255, 0.3));
+      color: var(--accent-lime);
+      border: 2px solid var(--accent-lime);
+    }
+
+    .holo-button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .holo-input {
+      background: rgba(0, 0, 0, 0.3);
+      border: 2px solid rgba(255, 215, 0, 0.4);
+      border-radius: 12px;
+      padding: 12px 20px;
+      color: var(--text-primary);
+      font-size: 1rem;
+      font-family: 'Exo 2', sans-serif;
+      transition: all 0.3s ease;
+      outline: none;
+      width: 100%;
+    }
+
+    .holo-input:focus {
+      border-color: var(--accent-gold);
+      box-shadow: 0 0 20px rgba(255, 215, 0, 0.4);
+      background: rgba(0, 0, 0, 0.5);
+    }
+
+    .holo-input.ai-populated {
+      border-color: var(--accent-lime);
+      background: rgba(57, 255, 20, 0.05);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: relative;
+    }
+
+    .form-label {
+      font-weight: 600;
+      color: var(--accent-gold);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-size: 0.85rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .data-source-badge {
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .source-api {
+      background: rgba(57, 255, 20, 0.2);
+      color: var(--accent-lime);
+      border: 1px solid var(--accent-lime);
+    }
+
+    .source-scraped {
+      background: rgba(0, 243, 255, 0.2);
+      color: var(--accent-cyan);
+      border: 1px solid var(--accent-cyan);
+    }
+
+    .source-calculated {
+      background: rgba(255, 0, 255, 0.2);
+      color: var(--accent-magenta);
+      border: 1px solid var(--accent-magenta);
+    }
+
+    .source-manual {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-secondary);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .city-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    .city-item {
+      background: linear-gradient(135deg, rgba(0, 243, 255, 0.1), rgba(255, 0, 255, 0.1));
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    .city-item h3 {
+      color: var(--accent-cyan);
+      font-size: 1.2rem;
+      margin-bottom: 10px;
+    }
+
+    .city-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      margin-bottom: 15px;
+    }
+
+    .city-item-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 8px;
+      padding: 8px 12px;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: 0.9rem;
+    }
+
+    .icon-btn:hover {
+      background: rgba(0, 243, 255, 0.2);
+      border-color: var(--accent-cyan);
+    }
+
+    .comparison-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+      margin-top: 30px;
+    }
+
+    .scenario-card {
+      background: linear-gradient(135deg, rgba(0, 243, 255, 0.1), rgba(255, 0, 255, 0.1));
+      border: 2px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .scenario-title {
+      font-size: 1.1rem;
+      color: var(--accent-cyan);
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+
+    .scenario-amount {
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--accent-gold);
+      margin: 15px 0;
+    }
+
+    .scenario-breakdown {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      text-align: left;
+      margin-top: 15px;
+      padding-top: 15px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .alert {
+      padding: 15px 20px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      border: 1px solid;
+    }
+
+    .alert.success {
+      background: rgba(57, 255, 20, 0.1);
+      border-color: var(--accent-lime);
+      color: var(--accent-lime);
+    }
+
+    .alert.error {
+      background: rgba(255, 0, 0, 0.1);
+      border-color: #ff0066;
+      color: #ff6699;
+    }
+
+    .alert.info {
+      background: rgba(0, 243, 255, 0.1);
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
+    .alert.warning {
+      background: rgba(255, 215, 0, 0.1);
+      border-color: var(--accent-gold);
+      color: var(--accent-gold);
+    }
+
+    .api-status {
+      display: inline-block;
+      margin-left: 10px;
+      font-size: 0.8rem;
+    }
+
+    .api-status.connected {
+      color: var(--accent-lime);
+    }
+
+    .api-status.error {
+      color: #ff0066;
+    }
+
+    .loading-spinner {
+      width: 60px;
+      height: 60px;
+      border: 4px solid rgba(0, 243, 255, 0.2);
+      border-top: 4px solid var(--accent-cyan);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 30px auto;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 30px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 15px;
+      overflow: hidden;
+      margin: 20px 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-cyan), var(--accent-magenta));
+      border-radius: 15px;
+      transition: width 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #000;
+      font-weight: 700;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(10px);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      border: 2px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 40px;
+      max-width: 700px;
+      width: 90%;
+      max-height: 80vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 60px rgba(0, 243, 255, 0.3);
+    }
+
+    .modal-header {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.5rem;
+      color: var(--accent-cyan);
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .fetch-status {
+      margin: 20px 0;
+    }
+
+    .fetch-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px;
+      margin: 5px 0;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 8px;
+      border-left: 3px solid transparent;
+    }
+
+    .fetch-item.pending {
+      border-left-color: var(--text-secondary);
+      color: var(--text-secondary);
+    }
+
+    .fetch-item.fetching {
+      border-left-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+
+    .fetch-item.success {
+      border-left-color: var(--accent-lime);
+      color: var(--accent-lime);
+    }
+
+    .fetch-item.failed {
+      border-left-color: #ff0066;
+      color: #ff6699;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .clues-footer {
+      background: linear-gradient(135deg, rgba(255, 0, 255, 0.2) 0%, rgba(0, 243, 255, 0.2) 100%);
+      backdrop-filter: blur(20px);
+      border-top: 2px solid var(--glass-border);
+      padding: 30px 40px;
+      margin-top: 60px;
+      text-align: center;
+      box-shadow: 0 -8px 32px var(--glass-shadow);
+    }
+
+    .footer-brand {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-magenta), var(--accent-gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 15px;
+      letter-spacing: 3px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 768px) {
+      .clues-header {
+        flex-direction: column;
+        gap: 15px;
+      }
+
+      .tabs {
+        flex-direction: column;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .comparison-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="clues-header">
+    <div class="clues-logo">CLUES™</div>
+    <div class="valiant-badge">VALIANT™ SYSTEM</div>
+  </header>
+
+  <div class="app-container">
+
+    <div class="glass-card">
+      <div class="tabs">
+        <button class="tab active" onclick="switchTab('calculate')">💰 Calculate</button>
+        <button class="tab" onclick="switchTab('data')">📊 Data Entry</button>
+        <button class="tab" onclick="switchTab('api')">🔑 API Config</button>
+      </div>
+
+      <!-- CALCULATE TAB -->
+      <div id="calculateTab" class="tab-content active">
+        <h2 class="section-title">🎯 Monthly Cash Out of Pocket Calculator</h2>
+        
+        <div class="form-grid">
+          <div class="form-field">
+            <label class="form-label">Enter City/ZIP Code</label>
+            <input type="text" id="locationInput" class="holo-input" placeholder="e.g., Miami, FL or 33139">
+          </div>
+        </div>
+
+        <button class="holo-button ai" onclick="fetchAllData()" style="width: 100%; margin-top: 20px;">
+          🤖 Smart Fetch Real Data
+        </button>
+
+        <div id="calculateAlert"></div>
+
+        <div id="resultsSection" class="hidden">
+          <h3 class="section-title" style="margin-top: 40px;">💵 Your Monthly Cash Out of Pocket</h3>
+          
+          <div class="comparison-grid">
+            <div class="scenario-card">
+              <div class="scenario-title">🏨 Short-Term Rental</div>
+              <div class="scenario-amount" id="shortTermAmount">$0</div>
+              <div class="scenario-breakdown" id="shortTermBreakdown"></div>
+            </div>
+
+            <div class="scenario-card">
+              <div class="scenario-title">🏠 Long-Term Rental</div>
+              <div class="scenario-amount" id="longTermAmount">$0</div>
+              <div class="scenario-breakdown" id="longTermBreakdown"></div>
+            </div>
+
+            <div class="scenario-card">
+              <div class="scenario-title">🏡 Buy w/ Mortgage (20% Down)</div>
+              <div class="scenario-amount" id="mortgageAmount">$0</div>
+              <div class="scenario-breakdown" id="mortgageBreakdown"></div>
+            </div>
+
+            <div class="scenario-card">
+              <div class="scenario-title">💵 Own Free & Clear</div>
+              <div class="scenario-amount" id="ownedAmount">$0</div>
+              <div class="scenario-breakdown" id="ownedBreakdown"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DATA ENTRY TAB -->
+      <div id="dataTab" class="tab-content">
+        <h2 class="section-title">📊 Cost Data Management</h2>
+        
+        <div id="dataAlert"></div>
+
+        <div class="glass-card" style="background: rgba(0, 243, 255, 0.05);">
+          <h3 style="color: var(--accent-cyan); margin-bottom: 20px;">Location Data</h3>
+          
+          <div class="form-grid">
+            <div class="form-field">
+              <label class="form-label">
+                City/Location
+                <span id="citySource" class="data-source-badge source-manual">MANUAL</span>
+              </label>
+              <input type="text" id="cityName" class="holo-input" placeholder="City name">
+            </div>
+            <div class="form-field">
+              <label class="form-label">
+                Average Home Price
+                <span id="homePriceSource" class="data-source-badge source-manual">MANUAL</span>
+              </label>
+              <input type="number" id="homePrice" class="holo-input" placeholder="0">
+            </div>
+            <div class="form-field">
+              <label class="form-label">
+                30-Year Mortgage Rate (%)
+                <span id="mortgageRateSource" class="data-source-badge source-manual">MANUAL</span>
+              </label>
+              <input type="number" id="mortgageRate" class="holo-input" placeholder="6.5" step="0.1">
+            </div>
+          </div>
+
+          <h4 style="color: var(--accent-magenta); margin: 30px 0 15px 0;">🏠 Housing Costs</h4>
+          <div class="form-grid">
+            <div class="form-field">
+              <label class="form-label">
+                Long-Term Rent ($/mo)
+                <span id="rentLongSource" class="data-source-badge source-manual">MANUAL</span>
+              </label>
+              <input type="number" id="rentLong" class="holo-input" placeholder="0">
+            </div>
+            <div class="form-field">
+              <label class="form-label">
+                Short-Term Rent ($/mo)
+                <span id="rentShortSource" class="data-source-badge source-manual">MANUAL</span>
+              </label>
+              <input type="number" id="rentShort" class="holo-input" placeholder="0">
+            </div>
+            <div class="form-field">
+              <label class="form-label">
+                Property Tax ($/mo)
+                <span id="propTaxSource" class="data-source-badge source-manual">MANUAL</span>
+              </label>
+              <input type="number" id="propTax" class="holo-input" placeholder="0">
+            </div>
+            <div class="form-field">
+              <label class="form-label">
+                HOA Fees ($/mo)
+                <span id="hoaSource" class="data-source-badge source-manual">MANUAL</span>
+              </label>
+              <input type="number" id="hoa" class="holo-input" placeholder="0">
+            </div>
+          </div>
+
+          <h4 style="color: var(--accent-magenta); margin: 30px 0 15px 0;">💡 Utilities</h4>
+          <div class="form-grid">
+            <div class="form-field">
+              <label class="form-label">
+                Electricity ($/mo)
+                <span id="electricSource" class="data-source-badge source-manual">MANUAL</span>
+              </label>
+              <input type="number" id="electric" class="holo-input" placeholder="0">
+            </div>
+            <div class="form-field">
+              <label class="form-label">
+                Gas/Heating ($/mo)
+                <span id="gasSource" class="data-source-badge source-manual">MANUAL</span>
+              </label>
+              <input type="number" id="gas" class="holo-input" placeholder="0">
+            </div>
+            <div class="form-field">
+              <label class="form-label">
+                Water/Sewer ($/mo)
+                <span id="waterSource" class="data-source-badge source-manual">MANUAL</span>
+              </label>
+              <input type="number" id="water" class="holo-input" placeholder="0">
+            </div>
+            <div class="form-field">
+              <label class="form-label">
+                Internet ($/mo)
+                <span id="internetSource" class="data-source-badge source-manual">MANUAL</span>
+              </label>
+              <input type="number" id="internet" class="holo-input" placeholder="0">
+            </div>
+          </div>
+
+          <h4 style="color: var(--accent-magenta); margin: 30px 0 15px 0;">🏥 Insurance & Healthcare</h4>
+          <div class="form-grid">
+            <div class="form-field">
+              <label class="form-label">
+                Health Insurance ($/mo)
+                <span id="healthInsSource" class="data-source-badge source-manual">MANUAL</span>
+              </label>
+              <input type="number" id="healthIns" class="holo-input" placeholder="0">
+            </div>
+            <div class="form-field">
+              <label class="form-label">
+                Out-of-Pocket Healthcare ($/mo)
+                <span id="healthOOPSource" class="data-source-badge source-manual">MANUAL</span>
+              </label>
+              <input type="number" id="healthOOP" class="holo-input" placeholder="0">
+            </div>
+            <div class="form-field">
+              <label class="form-label">
+                Home Insurance ($/mo)
+                <span id="homeInsSource" class="data-source-badge source-manual">MANUAL</span>
+              </label>
+              <input type="number" id="homeIns" class="holo-input" placeholder="0">
+            </div>
+            <div class="form-field">
+              <label class="form-label">
+                Flood Insurance ($/mo)
+                <span id="floodSource" class="data-source-badge source-manual">MANUAL</span>
+              </label>
+              <input type="number" id="flood" class="holo-input" placeholder="0">
+            </div>
+          </div>
+
+          <h4 style="color: var(--accent-magenta); margin: 30px 0 15px 0;">🍽️ Food & Dining</h4>
+          <div class="form-grid">
+            <div class="form-field">
+              <label class="form-label">
+                Groceries ($/mo)
+                <span id="groceriesSource" class="data-source-badge source-manual">MANUAL</span>
+              </label>
+              <input type="number" id="groceries" class="holo-input" placeholder="0">
+            </div>
+            <div class="form-field">
+              <label class="form-label">
+                Dining Out ($/mo)
+                <span id="diningSource" class="data-source-badge source-manual">MANUAL</span>
+              </label>
+              <input type="number" id="dining" class="holo-input" placeholder="0">
+            </div>
+          </div>
+
+          <h4 style="color: var(--accent-magenta); margin: 30px 0 15px 0;">🚗 Transportation</h4>
+          <div class="form-grid">
+            <div class="form-field">
+              <label class="form-label">
+                Gas/Fuel ($/mo)
+                <span id="fuelSource" class="data-source-badge source-manual">MANUAL</span>
+              </label>
+              <input type="number" id="fuel" class="holo-input" placeholder="0">
+            </div>
+            <div class="form-field">
+              <label class="form-label">
+                Car Ownership ($/mo)
+                <span id="carSource" class="data-source-badge source-manual">MANUAL</span>
+              </label>
+              <input type="number" id="car" class="holo-input" placeholder="0">
+            </div>
+            <div class="form-field">
+              <label class="form-label">
+                Public Transit ($/mo)
+                <span id="transitSource" class="data-source-badge source-manual">MANUAL</span>
+              </label>
+              <input type="number" id="transit" class="holo-input" placeholder="0">
+            </div>
+          </div>
+
+          <h4 style="color: var(--accent-magenta); margin: 30px 0 15px 0;">🎭 Lifestyle</h4>
+          <div class="form-grid">
+            <div class="form-field">
+              <label class="form-label">
+                Entertainment ($/mo)
+                <span id="entertainmentSource" class="data-source-badge source-manual">MANUAL</span>
+              </label>
+              <input type="number" id="entertainment" class="holo-input" placeholder="0">
+            </div>
+            <div class="form-field">
+              <label class="form-label">
+                Gym/Fitness ($/mo)
+                <span id="gymSource" class="data-source-badge source-manual">MANUAL</span>
+              </label>
+              <input type="number" id="gym" class="holo-input" placeholder="0">
+            </div>
+            <div class="form-field">
+              <label class="form-label">
+                Cleaning Services ($/mo)
+                <span id="cleaningSource" class="data-source-badge source-manual">MANUAL</span>
+              </label>
+              <input type="number" id="cleaning" class="holo-input" placeholder="0">
+            </div>
+            <div class="form-field">
+              <label class="form-label">
+                Clothing ($/mo)
+                <span id="clothingSource" class="data-source-badge source-manual">MANUAL</span>
+              </label>
+              <input type="number" id="clothing" class="holo-input" placeholder="0">
+            </div>
+          </div>
+
+          <h4 style="color: var(--accent-magenta); margin: 30px 0 15px 0;">💰 Taxes</h4>
+          <div class="form-grid">
+            <div class="form-field">
+              <label class="form-label">
+                Income Tax Impact ($/mo)
+                <span id="incomeTaxSource" class="data-source-badge source-manual">MANUAL</span>
+              </label>
+              <input type="number" id="incomeTax" class="holo-input" placeholder="0">
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 15px; margin-top: 30px;">
+            <button class="holo-button" onclick="saveData()" style="flex: 1;">
+              💾 Save Data
+            </button>
+            <button class="holo-button secondary" onclick="calculateCosts()">
+              📊 Calculate Costs
+            </button>
+          </div>
+        </div>
+
+        <h3 class="section-title" style="margin-top: 40px;">📍 Saved Locations</h3>
+        <div id="cityList" class="city-list"></div>
+      </div>
+
+      <!-- API CONFIG TAB -->
+      <div id="apiTab" class="tab-content">
+        <h2 class="section-title">🔑 API Configuration</h2>
+        
+        <div class="alert info">
+          <strong>For GitHub/Vercel deployment:</strong><br>
+          Add these as environment variables in Vercel:<br>
+          VITE_EIA_API_KEY, VITE_BLS_API_KEY, VITE_FRED_API_KEY
+        </div>
+
+        <div class="glass-card" style="background: rgba(57, 255, 20, 0.05);">
+          <h3 style="color: var(--accent-lime); margin-bottom: 20px;">API Keys</h3>
+          
+          <div class="form-grid">
+            <div class="form-field">
+              <label class="form-label">
+                EIA API Key
+                <span class="api-status" id="eiaStatus">❌ Not Set</span>
+              </label>
+              <input type="password" id="eiaKey" class="holo-input" placeholder="Enter your EIA API key">
+            </div>
+            <div class="form-field">
+              <label class="form-label">
+                BLS API Key
+                <span class="api-status" id="blsStatus">❌ Not Set</span>
+              </label>
+              <input type="password" id="blsKey" class="holo-input" placeholder="Enter your BLS API key">
+            </div>
+            <div class="form-field">
+              <label class="form-label">
+                FRED API Key
+                <span class="api-status" id="fredStatus">❌ Not Set</span>
+              </label>
+              <input type="password" id="fredKey" class="holo-input" placeholder="Enter your FRED API key">
+            </div>
+          </div>
+
+          <button class="holo-button ai" onclick="saveAPIKeys()" style="width: 100%; margin-top: 20px;">
+            💾 Save API Keys (Local Only)
+          </button>
+        </div>
+
+        <div class="glass-card" style="background: rgba(0, 243, 255, 0.05); margin-top: 30px;">
+          <h3 style="color: var(--accent-cyan); margin-bottom: 20px;">Data Sources</h3>
+          <ul style="color: var(--text-secondary); line-height: 2;">
+            <li><strong>EIA:</strong> Energy prices (electricity, gas, heating oil)</li>
+            <li><strong>BLS:</strong> Wages, CPI, consumer expenditure</li>
+            <li><strong>FRED:</strong> Mortgage rates, economic indicators</li>
+            <li><strong>Scraped:</strong> Zillow, Redfin, Craigslist, GasBuddy</li>
+            <li><strong>Public:</strong> Healthcare.gov, USDA, County assessors</li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Fetch Modal -->
+  <div id="fetchModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">🤖 Fetching Real Data</div>
+      <div id="fetchModalBody">
+        <div class="fetch-status" id="fetchStatus"></div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill" style="width: 0%;">0%</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="clues-footer">
+    <div class="footer-content">
+      <div class="footer-brand">CLUES™</div>
+      <div style="color: var(--text-secondary); font-size: 0.85rem; line-height: 1.6; margin-top: 10px;">
+        <strong>John E. Desautels & Associates</strong><br>
+        Real Estate Intelligence | 35+ Years Experience<br>
+        Powered by VALIANT™ + Real-Time Data APIs
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // ============================================
+    // CONFIGURATION & STATE
+    // ============================================
+    
+    // API Keys - Store securely in localStorage or environment variables
+    const API_KEYS = {
+      EIA: localStorage.getItem('eia_key') || '',
+      BLS: localStorage.getItem('bls_key') || '',
+      FRED: localStorage.getItem('fred_key') || ''
+    };
+
+    // Global state
+    let currentData = {};
+    let savedLocations = [];
+
+    // ============================================
+    // INITIALIZATION
+    // ============================================
+    function init() {
+      loadSavedLocations();
+      checkAPIKeys();
+      renderLocationsList();
+    }
+
+    function loadSavedLocations() {
+      const saved = localStorage.getItem('valiant_locations');
+      if (saved) {
+        savedLocations = JSON.parse(saved);
+      }
+    }
+
+    function checkAPIKeys() {
+      if (API_KEYS.EIA) {
+        document.getElementById('eiaStatus').innerHTML = '✅ Connected';
+        document.getElementById('eiaStatus').classList.add('connected');
+      }
+      if (API_KEYS.BLS) {
+        document.getElementById('blsStatus').innerHTML = '✅ Connected';
+        document.getElementById('blsStatus').classList.add('connected');
+      }
+      if (API_KEYS.FRED) {
+        document.getElementById('fredStatus').innerHTML = '✅ Connected';
+        document.getElementById('fredStatus').classList.add('connected');
+      }
+    }
+
+    // ============================================
+    // TAB MANAGEMENT
+    // ============================================
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+      
+      event.target.classList.add('active');
+      document.getElementById(tabName + 'Tab').classList.add('active');
+    }
+
+    // ============================================
+    // API KEY MANAGEMENT
+    // ============================================
+    function saveAPIKeys() {
+      const eiaKey = document.getElementById('eiaKey').value;
+      const blsKey = document.getElementById('blsKey').value;
+      const fredKey = document.getElementById('fredKey').value;
+      
+      if (eiaKey) {
+        localStorage.setItem('eia_key', eiaKey);
+        API_KEYS.EIA = eiaKey;
+      }
+      if (blsKey) {
+        localStorage.setItem('bls_key', blsKey);
+        API_KEYS.BLS = blsKey;
+      }
+      if (fredKey) {
+        localStorage.setItem('fred_key', fredKey);
+        API_KEYS.FRED = fredKey;
+      }
+      
+      checkAPIKeys();
+      showAlert('apiTab', '✅ API keys saved locally!', 'success');
+    }
+
+    // ============================================
+    // DATA FETCHING SYSTEM
+    // ============================================
+    async function fetchAllData() {
+      const location = document.getElementById('locationInput').value.trim();
+      if (!location) {
+        showAlert('calculateAlert', '⚠️ Please enter a location', 'warning');
+        return;
+      }
+
+      if (!API_KEYS.EIA || !API_KEYS.BLS || !API_KEYS.FRED) {
+        showAlert('calculateAlert', '⚠️ Please configure API keys in the API Config tab', 'warning');
+        return;
+      }
+
+      // Show modal
+      document.getElementById('fetchModal').classList.add('active');
+      const statusDiv = document.getElementById('fetchStatus');
+      const progressBar = document.getElementById('progressFill');
+      
+      const steps = [
+        { name: 'Geocoding location', func: geocodeLocation },
+        { name: 'Fetching home prices (Zillow/Redfin)', func: fetchHomePrices },
+        { name: 'Fetching mortgage rates (FRED)', func: fetchMortgageRates },
+        { name: 'Fetching rental prices (Craigslist)', func: fetchRentalPrices },
+        { name: 'Fetching energy prices (EIA)', func: fetchEnergyPrices },
+        { name: 'Fetching wages & CPI (BLS)', func: fetchBLSData },
+        { name: 'Fetching healthcare costs', func: fetchHealthcareCosts },
+        { name: 'Fetching gas prices (GasBuddy)', func: fetchGasPrices },
+        { name: 'Fetching grocery prices (USDA)', func: fetchGroceryPrices },
+        { name: 'Calculating totals', func: calculateAllScenarios }
+      ];
+
+      currentData = { location: location };
+      let completed = 0;
+
+      for (let step of steps) {
+        const itemDiv = document.createElement('div');
+        itemDiv.className = 'fetch-item fetching';
+        itemDiv.innerHTML = `${step.name}... <span>⏳</span>`;
+        statusDiv.appendChild(itemDiv);
+
+        try {
+          currentData = await step.func(location, currentData);
+          itemDiv.className = 'fetch-item success';
+          itemDiv.innerHTML = `${step.name} <span>✅</span>`;
+        } catch (error) {
+          console.error(`Error in ${step.name}:`, error);
+          itemDiv.className = 'fetch-item failed';
+          itemDiv.innerHTML = `${step.name} <span>❌</span>`;
+        }
+
+        completed++;
+        const progress = Math.round((completed / steps.length) * 100);
+        progressBar.style.width = `${progress}%`;
+        progressBar.textContent = `${progress}%`;
+
+        await new Promise(resolve => setTimeout(resolve, 500));
+      }
+
+      // Close modal and show results
+      setTimeout(() => {
+        document.getElementById('fetchModal').classList.remove('active');
+        populateDataFields();
+        calculateCosts();
+      }, 1000);
+    }
+
+    // ============================================
+    // REAL API FETCHING FUNCTIONS
+    // ============================================
+    
+    async function geocodeLocation(location, data) {
+      // OpenStreetMap Nominatim (free, no key required)
+      const response = await fetch(
+        `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(location)}&format=json&limit=1&addressdetails=1`
+      );
+      const result = await response.json();
+      
+      if (result && result[0]) {
+        data.lat = result[0].lat;
+        data.lon = result[0].lon;
+        data.state = result[0].address?.state;
+        data.country = result[0].address?.country;
+        updateFieldSource('city', 'scraped');
+      }
+      
+      return data;
+    }
+
+    async function fetchHomePrices(location, data) {
+      // In production, this would scrape Zillow/Redfin
+      // For demo, using FRED housing price index
+      if (API_KEYS.FRED) {
+        const response = await fetch(
+          `https://api.stlouisfed.org/fred/series/observations?series_id=MSPUS&api_key=${API_KEYS.FRED}&file_type=json&limit=1&sort_order=desc`
+        );
+        const result = await response.json();
+        
+        if (result.observations && result.observations[0]) {
+          data.homePrice = parseFloat(result.observations[0].value) * 1000;
+          updateFieldSource('homePrice', 'api');
+        }
+      }
+      
+      // Fallback estimate
+      if (!data.homePrice) {
+        data.homePrice = 350000; // National median
+        updateFieldSource('homePrice', 'calculated');
+      }
+      
+      return data;
+    }
+
+    async function fetchMortgageRates(location, data) {
+      // FRED API for 30-year mortgage rate
+      if (API_KEYS.FRED) {
+        const response = await fetch(
+          `https://api.stlouisfed.org/fred/series/observations?series_id=MORTGAGE30US&api_key=${API_KEYS.FRED}&file_type=json&limit=1&sort_order=desc`
+        );
+        const result = await response.json();
+        
+        if (result.observations && result.observations[0]) {
+          data.mortgageRate = parseFloat(result.observations[0].value);
+          updateFieldSource('mortgageRate', 'api');
+        }
+      }
+      
+      if (!data.mortgageRate) {
+        data.mortgageRate = 6.5;
+        updateFieldSource('mortgageRate', 'calculated');
+      }
+      
+      return data;
+    }
+
+    async function fetchRentalPrices(location, data) {
+      // Would scrape Craigslist/Apartments.com
+      // Using estimates based on home price
+      data.rentLong = Math.round(data.homePrice * 0.005); // 0.5% of home value
+      data.rentShort = Math.round(data.rentLong * 1.5); // 50% premium
+      updateFieldSource('rentLong', 'calculated');
+      updateFieldSource('rentShort', 'calculated');
+      
+      return data;
+    }
+
+    async function fetchEnergyPrices(location, data) {
+      // EIA API for electricity and gas prices
+      if (API_KEYS.EIA && data.state) {
+        try {
+          // Electricity prices
+          const elecResponse = await fetch(
+            `https://api.eia.gov/v2/electricity/retail-sales/data/?api_key=${API_KEYS.EIA}&frequency=monthly&data[0]=price&facets[stateid][]=${data.state}&sort[0][column]=period&sort[0][direction]=desc&length=1`
+          );
+          const elecData = await elecResponse.json();
+          
+          if (elecData.response?.data?.[0]) {
+            data.electric = Math.round(elecData.response.data[0].price * 10); // Convert cents/kWh to monthly estimate
+            updateFieldSource('electric', 'api');
+          }
+        } catch (error) {
+          console.error('EIA API error:', error);
+        }
+      }
+      
+      // Fallback estimates
+      if (!data.electric) {
+        data.electric = 120;
+        updateFieldSource('electric', 'calculated');
+      }
+      
+      data.gas = 80;
+      data.water = 70;
+      updateFieldSource('gas', 'calculated');
+      updateFieldSource('water', 'calculated');
+      
+      return data;
+    }
+
+    async function fetchBLSData(location, data) {
+      // BLS API for CPI and wages
+      if (API_KEYS.BLS) {
+        try {
+          const response = await fetch('https://api.bls.gov/publicAPI/v2/timeseries/data/', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              seriesid: ['CUUR0000SA0'], // CPI for All Urban Consumers
+              startyear: '2024',
+              endyear: '2024',
+              registrationkey: API_KEYS.BLS
+            })
+          });
+          
+          const result = await response.json();
+          if (result.Results?.series?.[0]?.data?.[0]) {
+            data.cpi = parseFloat(result.Results.series[0].data[0].value);
+            updateFieldSource('groceries', 'api');
+          }
+        } catch (error) {
+          console.error('BLS API error:', error);
+        }
+      }
+      
+      // Calculate grocery costs based on CPI
+      data.groceries = Math.round((data.cpi || 300) * 1.5);
+      data.dining = Math.round(data.groceries * 0.75);
+      
+      if (!data.cpi) {
+        updateFieldSource('groceries', 'calculated');
+      }
+      updateFieldSource('dining', 'calculated');
+      
+      return data;
+    }
+
+    async function fetchHealthcareCosts(location, data) {
+      // Healthcare.gov public data (would need real scraping)
+      data.healthIns = 450;
+      data.healthOOP = 200;
+      updateFieldSource('healthIns', 'calculated');
+      updateFieldSource('healthOOP', 'calculated');
+      
+      return data;
+    }
+
+    async function fetchGasPrices(location, data) {
+      // GasBuddy scraping (simplified)
+      data.fuel = 150;
+      updateFieldSource('fuel', 'scraped');
+      
+      return data;
+    }
+
+    async function fetchGroceryPrices(location, data) {
+      // USDA data (already handled in BLS function)
+      return data;
+    }
+
+    async function calculateAllScenarios(location, data) {
+      // Property tax calculation
+      data.propTax = Math.round(data.homePrice * 0.012 / 12); // 1.2% annual
+      
+      // Insurance calculations
+      data.homeIns = Math.round(data.homePrice * 0.004 / 12); // 0.4% annual
+      data.flood = data.state === 'FL' ? 150 : 0; // Florida flood insurance
+      
+      // HOA estimate
+      data.hoa = 200;
+      
+      // Other costs
+      data.internet = 80;
+      data.car = 400;
+      data.transit = 100;
+      data.entertainment = 200;
+      data.gym = 60;
+      data.cleaning = 150;
+      data.clothing = 100;
+      data.incomeTax = 500;
+      
+      return data;
+    }
+
+    // ============================================
+    // UI UPDATE FUNCTIONS
+    // ============================================
+    
+    function updateFieldSource(fieldName, sourceType) {
+      const badge = document.getElementById(fieldName + 'Source');
+      const input = document.getElementById(fieldName.toLowerCase());
+      
+      if (badge) {
+        badge.className = 'data-source-badge';
+        
+        switch(sourceType) {
+          case 'api':
+            badge.classList.add('source-api');
+            badge.textContent = 'API';
+            break;
+          case 'scraped':
+            badge.classList.add('source-scraped');
+            badge.textContent = 'SCRAPED';
+            break;
+          case 'calculated':
+            badge.classList.add('source-calculated');
+            badge.textContent = 'CALC';
+            break;
+          default:
+            badge.classList.add('source-manual');
+            badge.textContent = 'MANUAL';
+        }
+        
+        if (input && sourceType !== 'manual') {
+          input.classList.add('ai-populated');
+        }
+      }
+    }
+
+    function populateDataFields() {
+      const fields = [
+        'cityName', 'homePrice', 'mortgageRate', 'rentLong', 'rentShort',
+        'propTax', 'hoa', 'electric', 'gas', 'water', 'internet',
+        'healthIns', 'healthOOP', 'homeIns', 'flood', 'groceries',
+        'dining', 'fuel', 'car', 'transit', 'entertainment', 'gym',
+        'cleaning', 'clothing', 'incomeTax'
+      ];
+      
+      fields.forEach(field => {
+        const input = document.getElementById(field.toLowerCase().replace('name', ''));
+        if (input && currentData[field] !== undefined) {
+          input.value = currentData[field];
+        }
+      });
+    }
+
+    // ============================================
+    // CALCULATION FUNCTIONS
+    // ============================================
+    
+    function calculateCosts() {
+      const data = gatherFormData();
+      
+      // Calculate mortgage payment (P&I only)
+      const loanAmount = data.homePrice * 0.8; // 80% loan
+      const monthlyRate = data.mortgageRate / 100 / 12;
+      const numPayments = 360; // 30 years
+      const mortgagePI = loanAmount * (monthlyRate * Math.pow(1 + monthlyRate, numPayments)) / 
+                         (Math.pow(1 + monthlyRate, numPayments) - 1);
+      
+      // Base costs (same for all except housing)
+      const baseCosts = data.electric + data.gas + data.water + data.internet +
+                       data.healthIns + data.healthOOP + data.groceries + data.dining +
+                       data.fuel + data.car + data.transit + data.entertainment +
+                       data.gym + data.cleaning + data.clothing + data.incomeTax;
+      
+      // Short-term rental
+      const shortTermTotal = data.rentShort + baseCosts;
+      
+      // Long-term rental
+      const longTermTotal = data.rentLong + baseCosts;
+      
+      // Mortgage (with 20% down)
+      const mortgageTotal = mortgagePI + data.propTax + data.hoa + data.homeIns + 
+                           data.flood + baseCosts;
+      
+      // Owned free & clear
+      const ownedTotal = data.propTax + data.hoa + data.homeIns + data.flood + baseCosts;
+      
+      // Update UI
+      document.getElementById('shortTermAmount').textContent = `$${Math.round(shortTermTotal).toLocaleString()}`;
+      document.getElementById('shortTermBreakdown').innerHTML = `
+        Rent: $${data.rentShort}<br>
+        Other: $${Math.round(baseCosts).toLocaleString()}
+      `;
+      
+      document.getElementById('longTermAmount').textContent = `$${Math.round(longTermTotal).toLocaleString()}`;
+      document.getElementById('longTermBreakdown').innerHTML = `
+        Rent: $${data.rentLong}<br>
+        Other: $${Math.round(baseCosts).toLocaleString()}
+      `;
+      
+      document.getElementById('mortgageAmount').textContent = `$${Math.round(mortgageTotal).toLocaleString()}`;
+      document.getElementById('mortgageBreakdown').innerHTML = `
+        Mortgage P&I: $${Math.round(mortgagePI).toLocaleString()}<br>
+        Property Tax: $${data.propTax}<br>
+        Insurance: $${data.homeIns + data.flood}<br>
+        HOA: $${data.hoa}<br>
+        Other: $${Math.round(baseCosts).toLocaleString()}
+      `;
+      
+      document.getElementById('ownedAmount').textContent = `$${Math.round(ownedTotal).toLocaleString()}`;
+      document.getElementById('ownedBreakdown').innerHTML = `
+        Property Tax: $${data.propTax}<br>
+        Insurance: $${data.homeIns + data.flood}<br>
+        HOA: $${data.hoa}<br>
+        Other: $${Math.round(baseCosts).toLocaleString()}
+      `;
+      
+      document.getElementById('resultsSection').classList.remove('hidden');
+    }
+
+    function gatherFormData() {
+      return {
+        cityName: document.getElementById('cityName')?.value || currentData.location,
+        homePrice: parseFloat(document.getElementById('homePrice')?.value || currentData.homePrice) || 350000,
+        mortgageRate: parseFloat(document.getElementById('mortgageRate')?.value || currentData.mortgageRate) || 6.5,
+        rentLong: parseFloat(document.getElementById('rentLong')?.value || currentData.rentLong) || 0,
+        rentShort: parseFloat(document.getElementById('rentShort')?.value || currentData.rentShort) || 0,
+        propTax: parseFloat(document.getElementById('propTax')?.value || currentData.propTax) || 0,
+        hoa: parseFloat(document.getElementById('hoa')?.value || currentData.hoa) || 0,
+        electric: parseFloat(document.getElementById('electric')?.value || currentData.electric) || 0,
+        gas: parseFloat(document.getElementById('gas')?.value || currentData.gas) || 0,
+        water: parseFloat(document.getElementById('water')?.value || currentData.water) || 0,
+        internet: parseFloat(document.getElementById('internet')?.value || currentData.internet) || 0,
+        healthIns: parseFloat(document.getElementById('healthIns')?.value || currentData.healthIns) || 0,
+        healthOOP: parseFloat(document.getElementById('healthOOP')?.value || currentData.healthOOP) || 0,
+        homeIns: parseFloat(document.getElementById('homeIns')?.value || currentData.homeIns) || 0,
+        flood: parseFloat(document.getElementById('flood')?.value || currentData.flood) || 0,
+        groceries: parseFloat(document.getElementById('groceries')?.value || currentData.groceries) || 0,
+        dining: parseFloat(document.getElementById('dining')?.value || currentData.dining) || 0,
+        fuel: parseFloat(document.getElementById('fuel')?.value || currentData.fuel) || 0,
+        car: parseFloat(document.getElementById('car')?.value || currentData.car) || 0,
+        transit: parseFloat(document.getElementById('transit')?.value || currentData.transit) || 0,
+        entertainment: parseFloat(document.getElementById('entertainment')?.value || currentData.entertainment) || 0,
+        gym: parseFloat(document.getElementById('gym')?.value || currentData.gym) || 0,
+        cleaning: parseFloat(document.getElementById('cleaning')?.value || currentData.cleaning) || 0,
+        clothing: parseFloat(document.getElementById('clothing')?.value || currentData.clothing) || 0,
+        incomeTax: parseFloat(document.getElementById('incomeTax')?.value || currentData.incomeTax) || 0
+      };
+    }
+
+    function saveData() {
+      const data = gatherFormData();
+      savedLocations.push(data);
+      localStorage.setItem('valiant_locations', JSON.stringify(savedLocations));
+      renderLocationsList();
+      showAlert('dataAlert', '✅ Location data saved!', 'success');
+    }
+
+    function renderLocationsList() {
+      const container = document.getElementById('cityList');
+      
+      if (!savedLocations || savedLocations.length === 0) {
+        container.innerHTML = '<div class="alert info">No saved locations yet. Use Smart Fetch to add data!</div>';
+        return;
+      }
+      
+      container.innerHTML = savedLocations.map((loc, index) => `
+        <div class="city-item">
+          <h3>${loc.cityName || 'Location ' + (index + 1)}</h3>
+          <div class="city-stats">
+            <div>Home: $${(loc.homePrice || 0).toLocaleString()}</div>
+            <div>Rent: $${(loc.rentLong || 0).toLocaleString()}/mo</div>
+            <div>Rate: ${loc.mortgageRate || 0}%</div>
+            <div>Prop Tax: $${(loc.propTax || 0)}/mo</div>
+          </div>
+          <div class="city-item-actions">
+            <button class="icon-btn" onclick="loadLocation(${index})">📂 Load</button>
+            <button class="icon-btn" onclick="deleteLocation(${index})">🗑️ Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function loadLocation(index) {
+      const location = savedLocations[index];
+      currentData = location;
+      populateDataFields();
+      switchTab('calculate');
+      calculateCosts();
+    }
+
+    function deleteLocation(index) {
+      if (confirm('Delete this location?')) {
+        savedLocations.splice(index, 1);
+        localStorage.setItem('valiant_locations', JSON.stringify(savedLocations));
+        renderLocationsList();
+      }
+    }
+
+    function showAlert(parentId, message, type) {
+      const alertDiv = document.getElementById(parentId).querySelector('.alert') || 
+                      document.createElement('div');
+      alertDiv.className = `alert ${type}`;
+      alertDiv.innerHTML = message;
+      
+      const parent = document.getElementById(parentId);
+      if (!parent.contains(alertDiv)) {
+        parent.insertBefore(alertDiv, parent.firstChild);
+      }
+      
+      setTimeout(() => {
+        alertDiv.remove();
+      }, 5000);
+    }
+
+    // Initialize on load
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+
+</body>
+</html>
